@@ -50,10 +50,10 @@
           "message": "Inquiry sukses",
           "product": "{{body.product}}",
           "customer_no": "{{body.customer_no}}",
-          "customer_name": "DEV PLN {{body.customer_no}}",
+          "customer_name": "{{pickBy:body.customer_no:BUDI SANTOSO|SITI AMINAH|AGUS SETIAWAN|DEWI LESTARI|RUDI HARTONO|SRI WAHYUNI|HENDRA GUNAWAN|NURUL HIDAYAH|AHMAD FAUZI|RINA MARLINA|JOKO SUSILO|YULIANA PUTRI|DEDI KURNIAWAN|ENDANG SURYANI|BAMBANG PRASETYO|FITRI HANDAYANI|EKO PURNOMO|LINA HERLINA|ANDI WIJAYA|MAYA SARI|SUPARMAN|WATI SUWARNI|IRWAN SYAHPUTRA|DIAN PERMATA|TEGUH SANTOSA|ROSITA DEWI|FAJAR RAMADHAN|ANISA RAHMAWATI|HERU SUSANTO|KARTIKA SARI}}",
           "meter_number": "{{body.customer_no}}",
-          "segmentation": "R1",
-          "power": "1300"
+          "segmentation": "{{pickBy:body.customer_no:R1|R1|R1|R1M|B1}}",
+          "power": "{{pickBy:body.customer_no:900|1300|1300|2200|3500}}"
         }
       },
       "_file": "pln"
@@ -82,15 +82,15 @@
           "message": "Inquiry sukses",
           "product": "{{body.product}}",
           "customer_no": "{{body.customer_no}}",
-          "customer_name": "DEV PLN {{body.customer_no}}",
+          "customer_name": "{{pickBy:body.customer_no:BUDI SANTOSO|SITI AMINAH|AGUS SETIAWAN|DEWI LESTARI|RUDI HARTONO|SRI WAHYUNI|HENDRA GUNAWAN|NURUL HIDAYAH|AHMAD FAUZI|RINA MARLINA|JOKO SUSILO|YULIANA PUTRI|DEDI KURNIAWAN|ENDANG SURYANI|BAMBANG PRASETYO|FITRI HANDAYANI|EKO PURNOMO|LINA HERLINA|ANDI WIJAYA|MAYA SARI|SUPARMAN|WATI SUWARNI|IRWAN SYAHPUTRA|DIAN PERMATA|TEGUH SANTOSA|ROSITA DEWI|FAJAR RAMADHAN|ANISA RAHMAWATI|HERU SUSANTO|KARTIKA SARI}}",
           "sn": "PLNDEV{{timestamp}}",
           "period": "202611,202612",
           "base_amount": "310000",
           "admin_charge": "5000",
           "penalty_fee": "6000",
-          "stand_meter": "00012345/00012500",
-          "segmentation": "R1",
-          "power": "1300"
+          "stand_meter": "000{{digitsBy:body.customer_no:5}}/000{{digitsBy:body.refid:5}}",
+          "segmentation": "{{pickBy:body.customer_no:R1|R1|R1|R1M|B1}}",
+          "power": "{{pickBy:body.customer_no:900|1300|1300|2200|3500}}"
         }
       },
       "_file": "pln"
@@ -116,15 +116,15 @@
           "message": "Inquiry sukses",
           "product": "{{body.product}}",
           "customer_no": "{{body.customer_no}}",
-          "customer_name": "DEV PLN {{body.customer_no}}",
+          "customer_name": "{{pickBy:body.customer_no:BUDI SANTOSO|SITI AMINAH|AGUS SETIAWAN|DEWI LESTARI|RUDI HARTONO|SRI WAHYUNI|HENDRA GUNAWAN|NURUL HIDAYAH|AHMAD FAUZI|RINA MARLINA|JOKO SUSILO|YULIANA PUTRI|DEDI KURNIAWAN|ENDANG SURYANI|BAMBANG PRASETYO|FITRI HANDAYANI|EKO PURNOMO|LINA HERLINA|ANDI WIJAYA|MAYA SARI|SUPARMAN|WATI SUWARNI|IRWAN SYAHPUTRA|DIAN PERMATA|TEGUH SANTOSA|ROSITA DEWI|FAJAR RAMADHAN|ANISA RAHMAWATI|HERU SUSANTO|KARTIKA SARI}}",
           "sn": "PLNDEV{{timestamp}}",
           "period": "202612",
           "base_amount": "150000",
           "admin_charge": "2500",
           "penalty_fee": "0",
-          "stand_meter": "00012345/00012500",
-          "segmentation": "R1",
-          "power": "1300"
+          "stand_meter": "000{{digitsBy:body.customer_no:5}}/000{{digitsBy:body.refid:5}}",
+          "segmentation": "{{pickBy:body.customer_no:R1|R1|R1|R1M|B1}}",
+          "power": "{{pickBy:body.customer_no:900|1300|1300|2200|3500}}"
         }
       },
       "_file": "pln"
@@ -155,12 +155,12 @@
           "message": "Transaksi sukses",
           "product": "{{body.product}}",
           "customer_no": "{{body.customer_no}}",
-          "customer_name": "DEV PLN {{body.customer_no}}",
+          "customer_name": "{{pickBy:body.customer_no:BUDI SANTOSO|SITI AMINAH|AGUS SETIAWAN|DEWI LESTARI|RUDI HARTONO|SRI WAHYUNI|HENDRA GUNAWAN|NURUL HIDAYAH|AHMAD FAUZI|RINA MARLINA|JOKO SUSILO|YULIANA PUTRI|DEDI KURNIAWAN|ENDANG SURYANI|BAMBANG PRASETYO|FITRI HANDAYANI|EKO PURNOMO|LINA HERLINA|ANDI WIJAYA|MAYA SARI|SUPARMAN|WATI SUWARNI|IRWAN SYAHPUTRA|DIAN PERMATA|TEGUH SANTOSA|ROSITA DEWI|FAJAR RAMADHAN|ANISA RAHMAWATI|HERU SUSANTO|KARTIKA SARI}}",
           "meter_number": "{{body.customer_no}}",
-          "segmentation": "R1",
-          "power": "1300",
+          "segmentation": "{{pickBy:body.customer_no:R1|R1|R1|R1M|B1}}",
+          "power": "{{pickBy:body.customer_no:900|1300|1300|2200|3500}}",
           "kwh_total": "32.5",
-          "sn": "{{randomInt:1000:9999}}-{{randomInt:1000:9999}}-{{randomInt:1000:9999}}-{{randomInt:1000:9999}}-{{randomInt:1000:9999}}/DEV PLN {{body.customer_no}}/R1/1300/32.5"
+          "sn": "{{digitsBy:body.refid:4}}-{{digitsBy:body.customer_no:4}}-{{randomInt:1000:9999}}-{{randomInt:1000:9999}}-{{randomInt:1000:9999}}/{{pickBy:body.customer_no:BUDI SANTOSO|SITI AMINAH|AGUS SETIAWAN|DEWI LESTARI|RUDI HARTONO|SRI WAHYUNI|HENDRA GUNAWAN|NURUL HIDAYAH|AHMAD FAUZI|RINA MARLINA|JOKO SUSILO|YULIANA PUTRI|DEDI KURNIAWAN|ENDANG SURYANI|BAMBANG PRASETYO|FITRI HANDAYANI|EKO PURNOMO|LINA HERLINA|ANDI WIJAYA|MAYA SARI|SUPARMAN|WATI SUWARNI|IRWAN SYAHPUTRA|DIAN PERMATA|TEGUH SANTOSA|ROSITA DEWI|FAJAR RAMADHAN|ANISA RAHMAWATI|HERU SUSANTO|KARTIKA SARI}}/{{pickBy:body.customer_no:R1/900|R1/1300|R1/1300|R1/2200|R1M/900|B1/1300}}/{{randomInt:12:85}},{{randomInt:10:99}}"
         }
       },
       "_file": "pln"
@@ -233,12 +233,12 @@
               "message": "Transaksi sukses",
               "product": "{{body.product}}",
               "customer_no": "{{body.customer_no}}",
-              "customer_name": "DEV PLN {{body.customer_no}}",
+              "customer_name": "{{pickBy:body.customer_no:BUDI SANTOSO|SITI AMINAH|AGUS SETIAWAN|DEWI LESTARI|RUDI HARTONO|SRI WAHYUNI|HENDRA GUNAWAN|NURUL HIDAYAH|AHMAD FAUZI|RINA MARLINA|JOKO SUSILO|YULIANA PUTRI|DEDI KURNIAWAN|ENDANG SURYANI|BAMBANG PRASETYO|FITRI HANDAYANI|EKO PURNOMO|LINA HERLINA|ANDI WIJAYA|MAYA SARI|SUPARMAN|WATI SUWARNI|IRWAN SYAHPUTRA|DIAN PERMATA|TEGUH SANTOSA|ROSITA DEWI|FAJAR RAMADHAN|ANISA RAHMAWATI|HERU SUSANTO|KARTIKA SARI}}",
               "meter_number": "{{body.customer_no}}",
-              "segmentation": "R1",
-              "power": "1300",
+              "segmentation": "{{pickBy:body.customer_no:R1|R1|R1|R1M|B1}}",
+              "power": "{{pickBy:body.customer_no:900|1300|1300|2200|3500}}",
               "kwh_total": "32.5",
-              "sn": "{{randomInt:1000:9999}}-{{randomInt:1000:9999}}-{{randomInt:1000:9999}}-{{randomInt:1000:9999}}-{{randomInt:1000:9999}}/DEV PLN {{body.customer_no}}/R1/1300/32.5"
+              "sn": "{{digitsBy:body.refid:4}}-{{digitsBy:body.customer_no:4}}-{{randomInt:1000:9999}}-{{randomInt:1000:9999}}-{{randomInt:1000:9999}}/{{pickBy:body.customer_no:BUDI SANTOSO|SITI AMINAH|AGUS SETIAWAN|DEWI LESTARI|RUDI HARTONO|SRI WAHYUNI|HENDRA GUNAWAN|NURUL HIDAYAH|AHMAD FAUZI|RINA MARLINA|JOKO SUSILO|YULIANA PUTRI|DEDI KURNIAWAN|ENDANG SURYANI|BAMBANG PRASETYO|FITRI HANDAYANI|EKO PURNOMO|LINA HERLINA|ANDI WIJAYA|MAYA SARI|SUPARMAN|WATI SUWARNI|IRWAN SYAHPUTRA|DIAN PERMATA|TEGUH SANTOSA|ROSITA DEWI|FAJAR RAMADHAN|ANISA RAHMAWATI|HERU SUSANTO|KARTIKA SARI}}/{{pickBy:body.customer_no:R1/900|R1/1300|R1/1300|R1/2200|R1M/900|B1/1300}}/{{randomInt:12:85}},{{randomInt:10:99}}"
             }
           }
         ]
@@ -358,12 +358,12 @@
               "message": "Transaksi sukses",
               "product": "{{body.product}}",
               "customer_no": "{{body.customer_no}}",
-              "customer_name": "DEV PLN {{body.customer_no}}",
+              "customer_name": "{{pickBy:body.customer_no:BUDI SANTOSO|SITI AMINAH|AGUS SETIAWAN|DEWI LESTARI|RUDI HARTONO|SRI WAHYUNI|HENDRA GUNAWAN|NURUL HIDAYAH|AHMAD FAUZI|RINA MARLINA|JOKO SUSILO|YULIANA PUTRI|DEDI KURNIAWAN|ENDANG SURYANI|BAMBANG PRASETYO|FITRI HANDAYANI|EKO PURNOMO|LINA HERLINA|ANDI WIJAYA|MAYA SARI|SUPARMAN|WATI SUWARNI|IRWAN SYAHPUTRA|DIAN PERMATA|TEGUH SANTOSA|ROSITA DEWI|FAJAR RAMADHAN|ANISA RAHMAWATI|HERU SUSANTO|KARTIKA SARI}}",
               "meter_number": "{{body.customer_no}}",
-              "segmentation": "R1",
-              "power": "1300",
+              "segmentation": "{{pickBy:body.customer_no:R1|R1|R1|R1M|B1}}",
+              "power": "{{pickBy:body.customer_no:900|1300|1300|2200|3500}}",
               "kwh_total": "32.5",
-              "sn": "{{randomInt:1000:9999}}-{{randomInt:1000:9999}}-{{randomInt:1000:9999}}-{{randomInt:1000:9999}}-{{randomInt:1000:9999}}/DEV PLN {{body.customer_no}}/R1/1300/32.5"
+              "sn": "{{digitsBy:body.refid:4}}-{{digitsBy:body.customer_no:4}}-{{randomInt:1000:9999}}-{{randomInt:1000:9999}}-{{randomInt:1000:9999}}/{{pickBy:body.customer_no:BUDI SANTOSO|SITI AMINAH|AGUS SETIAWAN|DEWI LESTARI|RUDI HARTONO|SRI WAHYUNI|HENDRA GUNAWAN|NURUL HIDAYAH|AHMAD FAUZI|RINA MARLINA|JOKO SUSILO|YULIANA PUTRI|DEDI KURNIAWAN|ENDANG SURYANI|BAMBANG PRASETYO|FITRI HANDAYANI|EKO PURNOMO|LINA HERLINA|ANDI WIJAYA|MAYA SARI|SUPARMAN|WATI SUWARNI|IRWAN SYAHPUTRA|DIAN PERMATA|TEGUH SANTOSA|ROSITA DEWI|FAJAR RAMADHAN|ANISA RAHMAWATI|HERU SUSANTO|KARTIKA SARI}}/{{pickBy:body.customer_no:R1/900|R1/1300|R1/1300|R1/2200|R1M/900|B1/1300}}/{{randomInt:12:85}},{{randomInt:10:99}}"
             }
           }
         ]
@@ -419,12 +419,12 @@
           "message": "Transaksi sukses",
           "product": "{{body.product}}",
           "customer_no": "{{body.customer_no}}",
-          "customer_name": "DEV PLN {{body.customer_no}}",
+          "customer_name": "{{pickBy:body.customer_no:BUDI SANTOSO|SITI AMINAH|AGUS SETIAWAN|DEWI LESTARI|RUDI HARTONO|SRI WAHYUNI|HENDRA GUNAWAN|NURUL HIDAYAH|AHMAD FAUZI|RINA MARLINA|JOKO SUSILO|YULIANA PUTRI|DEDI KURNIAWAN|ENDANG SURYANI|BAMBANG PRASETYO|FITRI HANDAYANI|EKO PURNOMO|LINA HERLINA|ANDI WIJAYA|MAYA SARI|SUPARMAN|WATI SUWARNI|IRWAN SYAHPUTRA|DIAN PERMATA|TEGUH SANTOSA|ROSITA DEWI|FAJAR RAMADHAN|ANISA RAHMAWATI|HERU SUSANTO|KARTIKA SARI}}",
           "meter_number": "{{body.customer_no}}",
-          "segmentation": "R1",
-          "power": "1300",
+          "segmentation": "{{pickBy:body.customer_no:R1|R1|R1|R1M|B1}}",
+          "power": "{{pickBy:body.customer_no:900|1300|1300|2200|3500}}",
           "kwh_total": "32.5",
-          "sn": "{{randomInt:1000:9999}}-{{randomInt:1000:9999}}-{{randomInt:1000:9999}}-{{randomInt:1000:9999}}-{{randomInt:1000:9999}}/DEV PLN {{body.customer_no}}/R1/1300/32.5"
+          "sn": "{{digitsBy:body.refid:4}}-{{digitsBy:body.customer_no:4}}-{{randomInt:1000:9999}}-{{randomInt:1000:9999}}-{{randomInt:1000:9999}}/{{pickBy:body.customer_no:BUDI SANTOSO|SITI AMINAH|AGUS SETIAWAN|DEWI LESTARI|RUDI HARTONO|SRI WAHYUNI|HENDRA GUNAWAN|NURUL HIDAYAH|AHMAD FAUZI|RINA MARLINA|JOKO SUSILO|YULIANA PUTRI|DEDI KURNIAWAN|ENDANG SURYANI|BAMBANG PRASETYO|FITRI HANDAYANI|EKO PURNOMO|LINA HERLINA|ANDI WIJAYA|MAYA SARI|SUPARMAN|WATI SUWARNI|IRWAN SYAHPUTRA|DIAN PERMATA|TEGUH SANTOSA|ROSITA DEWI|FAJAR RAMADHAN|ANISA RAHMAWATI|HERU SUSANTO|KARTIKA SARI}}/{{pickBy:body.customer_no:R1/900|R1/1300|R1/1300|R1/2200|R1M/900|B1/1300}}/{{randomInt:12:85}},{{randomInt:10:99}}"
         }
       },
       "_file": "pln"
@@ -453,15 +453,15 @@
           "message": "Transaksi sukses",
           "product": "{{body.product}}",
           "customer_no": "{{body.customer_no}}",
-          "customer_name": "DEV PLN {{body.customer_no}}",
+          "customer_name": "{{pickBy:body.customer_no:BUDI SANTOSO|SITI AMINAH|AGUS SETIAWAN|DEWI LESTARI|RUDI HARTONO|SRI WAHYUNI|HENDRA GUNAWAN|NURUL HIDAYAH|AHMAD FAUZI|RINA MARLINA|JOKO SUSILO|YULIANA PUTRI|DEDI KURNIAWAN|ENDANG SURYANI|BAMBANG PRASETYO|FITRI HANDAYANI|EKO PURNOMO|LINA HERLINA|ANDI WIJAYA|MAYA SARI|SUPARMAN|WATI SUWARNI|IRWAN SYAHPUTRA|DIAN PERMATA|TEGUH SANTOSA|ROSITA DEWI|FAJAR RAMADHAN|ANISA RAHMAWATI|HERU SUSANTO|KARTIKA SARI}}",
           "sn": "PLNDEV{{timestamp}}",
           "period": "202612",
           "base_amount": "150000",
           "admin_charge": "2500",
           "penalty_fee": "0",
-          "stand_meter": "00012345/00012500",
-          "segmentation": "R1",
-          "power": "1300"
+          "stand_meter": "000{{digitsBy:body.customer_no:5}}/000{{digitsBy:body.refid:5}}",
+          "segmentation": "{{pickBy:body.customer_no:R1|R1|R1|R1M|B1}}",
+          "power": "{{pickBy:body.customer_no:900|1300|1300|2200|3500}}"
         }
       },
       "_file": "pln"
@@ -530,15 +530,15 @@
               "message": "Transaksi sukses",
               "product": "{{body.product}}",
               "customer_no": "{{body.customer_no}}",
-              "customer_name": "DEV PLN {{body.customer_no}}",
+              "customer_name": "{{pickBy:body.customer_no:BUDI SANTOSO|SITI AMINAH|AGUS SETIAWAN|DEWI LESTARI|RUDI HARTONO|SRI WAHYUNI|HENDRA GUNAWAN|NURUL HIDAYAH|AHMAD FAUZI|RINA MARLINA|JOKO SUSILO|YULIANA PUTRI|DEDI KURNIAWAN|ENDANG SURYANI|BAMBANG PRASETYO|FITRI HANDAYANI|EKO PURNOMO|LINA HERLINA|ANDI WIJAYA|MAYA SARI|SUPARMAN|WATI SUWARNI|IRWAN SYAHPUTRA|DIAN PERMATA|TEGUH SANTOSA|ROSITA DEWI|FAJAR RAMADHAN|ANISA RAHMAWATI|HERU SUSANTO|KARTIKA SARI}}",
               "sn": "PLNDEV{{timestamp}}",
               "period": "202612",
               "base_amount": "150000",
               "admin_charge": "2500",
               "penalty_fee": "0",
-              "stand_meter": "00012345/00012500",
-              "segmentation": "R1",
-              "power": "1300"
+              "stand_meter": "000{{digitsBy:body.customer_no:5}}/000{{digitsBy:body.refid:5}}",
+              "segmentation": "{{pickBy:body.customer_no:R1|R1|R1|R1M|B1}}",
+              "power": "{{pickBy:body.customer_no:900|1300|1300|2200|3500}}"
             }
           }
         ]
@@ -652,15 +652,15 @@
               "message": "Transaksi sukses",
               "product": "{{body.product}}",
               "customer_no": "{{body.customer_no}}",
-              "customer_name": "DEV PLN {{body.customer_no}}",
+              "customer_name": "{{pickBy:body.customer_no:BUDI SANTOSO|SITI AMINAH|AGUS SETIAWAN|DEWI LESTARI|RUDI HARTONO|SRI WAHYUNI|HENDRA GUNAWAN|NURUL HIDAYAH|AHMAD FAUZI|RINA MARLINA|JOKO SUSILO|YULIANA PUTRI|DEDI KURNIAWAN|ENDANG SURYANI|BAMBANG PRASETYO|FITRI HANDAYANI|EKO PURNOMO|LINA HERLINA|ANDI WIJAYA|MAYA SARI|SUPARMAN|WATI SUWARNI|IRWAN SYAHPUTRA|DIAN PERMATA|TEGUH SANTOSA|ROSITA DEWI|FAJAR RAMADHAN|ANISA RAHMAWATI|HERU SUSANTO|KARTIKA SARI}}",
               "sn": "PLNDEV{{timestamp}}",
               "period": "202612",
               "base_amount": "150000",
               "admin_charge": "2500",
               "penalty_fee": "0",
-              "stand_meter": "00012345/00012500",
-              "segmentation": "R1",
-              "power": "1300"
+              "stand_meter": "000{{digitsBy:body.customer_no:5}}/000{{digitsBy:body.refid:5}}",
+              "segmentation": "{{pickBy:body.customer_no:R1|R1|R1|R1M|B1}}",
+              "power": "{{pickBy:body.customer_no:900|1300|1300|2200|3500}}"
             }
           }
         ]
@@ -712,15 +712,15 @@
           "message": "Transaksi sukses",
           "product": "{{body.product}}",
           "customer_no": "{{body.customer_no}}",
-          "customer_name": "DEV PLN {{body.customer_no}}",
+          "customer_name": "{{pickBy:body.customer_no:BUDI SANTOSO|SITI AMINAH|AGUS SETIAWAN|DEWI LESTARI|RUDI HARTONO|SRI WAHYUNI|HENDRA GUNAWAN|NURUL HIDAYAH|AHMAD FAUZI|RINA MARLINA|JOKO SUSILO|YULIANA PUTRI|DEDI KURNIAWAN|ENDANG SURYANI|BAMBANG PRASETYO|FITRI HANDAYANI|EKO PURNOMO|LINA HERLINA|ANDI WIJAYA|MAYA SARI|SUPARMAN|WATI SUWARNI|IRWAN SYAHPUTRA|DIAN PERMATA|TEGUH SANTOSA|ROSITA DEWI|FAJAR RAMADHAN|ANISA RAHMAWATI|HERU SUSANTO|KARTIKA SARI}}",
           "sn": "PLNDEV{{timestamp}}",
           "period": "202612",
           "base_amount": "150000",
           "admin_charge": "2500",
           "penalty_fee": "0",
-          "stand_meter": "00012345/00012500",
-          "segmentation": "R1",
-          "power": "1300"
+          "stand_meter": "000{{digitsBy:body.customer_no:5}}/000{{digitsBy:body.refid:5}}",
+          "segmentation": "{{pickBy:body.customer_no:R1|R1|R1|R1M|B1}}",
+          "power": "{{pickBy:body.customer_no:900|1300|1300|2200|3500}}"
         }
       },
       "_file": "pln"

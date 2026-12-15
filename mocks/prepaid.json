@@ -46,7 +46,7 @@
           "message": "Inquiry sukses",
           "product": "{{body.product}}",
           "customer_no": "{{body.customer_no}}",
-          "customer_name": "DEV USER {{body.customer_no}}"
+          "customer_name": "{{pickBy:body.customer_no:Raka_Gaming|ShadowHunter|NoobMaster69|Kirito_ID|SiPalingMVP|BangJago|Zeus.ID|DewaRank|AyangGamer|LordXyz|PetarungMalam|Ryuu_07|KingSniper|GadisRanked|TukangFarming}}"
         }
       },
       "_file": "prepaid"
@@ -74,8 +74,8 @@
           "message": "Transaksi sukses",
           "product": "{{body.product}}",
           "customer_no": "{{body.customer_no}}",
-          "customer_name": "DEV USER {{body.customer_no}}",
-          "sn": "DEV{{randomInt:100000:999999}}{{randomInt:100000:999999}}"
+          "customer_name": "{{pickBy:body.customer_no:Raka_Gaming|ShadowHunter|NoobMaster69|Kirito_ID|SiPalingMVP|BangJago|Zeus.ID|DewaRank|AyangGamer|LordXyz|PetarungMalam|Ryuu_07|KingSniper|GadisRanked|TukangFarming}}",
+          "sn": "{{digitsBy:body.refid:4}}{{randomInt:100000:999999}}{{randomInt:100000:999999}}"
         }
       },
       "_file": "prepaid"
@@ -142,8 +142,8 @@
               "message": "Transaksi sukses",
               "product": "{{body.product}}",
               "customer_no": "{{body.customer_no}}",
-              "customer_name": "DEV USER {{body.customer_no}}",
-              "sn": "DEV{{randomInt:100000:999999}}{{randomInt:100000:999999}}"
+              "customer_name": "{{pickBy:body.customer_no:Raka_Gaming|ShadowHunter|NoobMaster69|Kirito_ID|SiPalingMVP|BangJago|Zeus.ID|DewaRank|AyangGamer|LordXyz|PetarungMalam|Ryuu_07|KingSniper|GadisRanked|TukangFarming}}",
+              "sn": "{{digitsBy:body.refid:4}}{{randomInt:100000:999999}}{{randomInt:100000:999999}}"
             }
           }
         ]
@@ -254,8 +254,8 @@
               "message": "Transaksi sukses",
               "product": "{{body.product}}",
               "customer_no": "{{body.customer_no}}",
-              "customer_name": "DEV USER {{body.customer_no}}",
-              "sn": "DEV{{randomInt:100000:999999}}{{randomInt:100000:999999}}"
+              "customer_name": "{{pickBy:body.customer_no:Raka_Gaming|ShadowHunter|NoobMaster69|Kirito_ID|SiPalingMVP|BangJago|Zeus.ID|DewaRank|AyangGamer|LordXyz|PetarungMalam|Ryuu_07|KingSniper|GadisRanked|TukangFarming}}",
+              "sn": "{{digitsBy:body.refid:4}}{{randomInt:100000:999999}}{{randomInt:100000:999999}}"
             }
           }
         ]
@@ -301,8 +301,8 @@
           "message": "Transaksi sukses",
           "product": "{{body.product}}",
           "customer_no": "{{body.customer_no}}",
-          "customer_name": "DEV USER {{body.customer_no}}",
-          "sn": "DEV{{randomInt:100000:999999}}{{randomInt:100000:999999}}"
+          "customer_name": "{{pickBy:body.customer_no:Raka_Gaming|ShadowHunter|NoobMaster69|Kirito_ID|SiPalingMVP|BangJago|Zeus.ID|DewaRank|AyangGamer|LordXyz|PetarungMalam|Ryuu_07|KingSniper|GadisRanked|TukangFarming}}",
+          "sn": "{{digitsBy:body.refid:4}}{{randomInt:100000:999999}}{{randomInt:100000:999999}}"
         }
       },
       "_file": "prepaid"
