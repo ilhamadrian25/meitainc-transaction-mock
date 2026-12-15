@@ -1,0 +1,311 @@
+{
+  "rules": [
+    {
+      "id": "pre-inq-notfound",
+      "description": "Inquiry: nomor berakhiran 9 -> tidak terdaftar",
+      "enabled": true,
+      "priority": 10,
+      "request": {
+        "method": "POST",
+        "path": "/prepaid/inquiry",
+        "body": {
+          "customer_no": {
+            "$regex": "9$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "FAILED",
+          "rc": "14",
+          "message": "ID pelanggan tidak ditemukan",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}"
+        }
+      },
+      "_file": "prepaid"
+    },
+    {
+      "id": "pre-inq-ok",
+      "description": "Inquiry token PLN (PLT*): sukses",
+      "enabled": true,
+      "priority": 0,
+      "request": {
+        "method": "POST",
+        "path": "/prepaid/inquiry",
+        "body": {}
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Inquiry sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV USER {{body.customer_no}}"
+        }
+      },
+      "_file": "prepaid"
+    },
+    {
+      "id": "pre-pay-success",
+      "description": "Bayar prepaid: berakhiran 1 -> SUKSES langsung",
+      "enabled": true,
+      "priority": 10,
+      "request": {
+        "method": "POST",
+        "path": "/prepaid/pay",
+        "body": {
+          "customer_no": {
+            "$regex": "1$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Transaksi sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV USER {{body.customer_no}}",
+          "sn": "DEV{{randomInt:100000:999999}}{{randomInt:100000:999999}}"
+        }
+      },
+      "_file": "prepaid"
+    },
+    {
+      "id": "pre-pay-failed",
+      "description": "Bayar prepaid: berakhiran 2 -> GAGAL langsung",
+      "enabled": true,
+      "priority": 10,
+      "request": {
+        "method": "POST",
+        "path": "/prepaid/pay",
+        "body": {
+          "customer_no": {
+            "$regex": "2$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "FAILED",
+          "rc": "40",
+          "message": "Transaksi gagal: nomor diblokir",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}"
+        }
+      },
+      "_file": "prepaid"
+    },
+    {
+      "id": "pre-pay-pending-success",
+      "description": "Bayar prepaid: berakhiran 3 -> PENDING, callback SUKSES 20 detik",
+      "enabled": true,
+      "priority": 10,
+      "request": {
+        "method": "POST",
+        "path": "/prepaid/pay",
+        "body": {
+          "customer_no": {
+            "$regex": "3$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "PENDING",
+          "rc": "68",
+          "message": "Transaksi sedang diproses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}"
+        },
+        "callbacks": [
+          {
+            "delayMs": 20000,
+            "url": "http://core-api:8000/webhooks/biller/MOCKPRE",
+            "body": {
+              "refid": "{{body.refid}}",
+              "status": "SUCCESS",
+              "rc": "00",
+              "message": "Transaksi sukses",
+              "product": "{{body.product}}",
+              "customer_no": "{{body.customer_no}}",
+              "customer_name": "DEV USER {{body.customer_no}}",
+              "sn": "DEV{{randomInt:100000:999999}}{{randomInt:100000:999999}}"
+            }
+          }
+        ]
+      },
+      "_file": "prepaid"
+    },
+    {
+      "id": "pre-pay-pending-failed",
+      "description": "Bayar prepaid: berakhiran 4 -> PENDING, callback GAGAL 20 detik",
+      "enabled": true,
+      "priority": 10,
+      "request": {
+        "method": "POST",
+        "path": "/prepaid/pay",
+        "body": {
+          "customer_no": {
+            "$regex": "4$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "PENDING",
+          "rc": "68",
+          "message": "Transaksi sedang diproses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}"
+        },
+        "callbacks": [
+          {
+            "delayMs": 20000,
+            "url": "http://core-api:8000/webhooks/biller/MOCKPRE",
+            "body": {
+              "refid": "{{body.refid}}",
+              "status": "FAILED",
+              "rc": "40",
+              "message": "Transaksi gagal dari biller",
+              "product": "{{body.product}}",
+              "customer_no": "{{body.customer_no}}"
+            }
+          }
+        ]
+      },
+      "_file": "prepaid"
+    },
+    {
+      "id": "pre-pay-pending-stuck",
+      "description": "Bayar prepaid: berakhiran 5 -> PENDING tanpa callback (nyangkut)",
+      "enabled": true,
+      "priority": 10,
+      "request": {
+        "method": "POST",
+        "path": "/prepaid/pay",
+        "body": {
+          "customer_no": {
+            "$regex": "5$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "PENDING",
+          "rc": "68",
+          "message": "Transaksi sedang diproses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}"
+        }
+      },
+      "_file": "prepaid"
+    },
+    {
+      "id": "pre-pay-timeout",
+      "description": "Bayar prepaid: berakhiran 6 -> biller lambat 25 detik (timeout core 15 detik), lalu callback SUKSES 60 detik",
+      "enabled": true,
+      "priority": 10,
+      "request": {
+        "method": "POST",
+        "path": "/prepaid/pay",
+        "body": {
+          "customer_no": {
+            "$regex": "6$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "delayMs": 25000,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "PENDING",
+          "rc": "68",
+          "message": "Transaksi sedang diproses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}"
+        },
+        "callbacks": [
+          {
+            "delayMs": 60000,
+            "url": "http://core-api:8000/webhooks/biller/MOCKPRE",
+            "body": {
+              "refid": "{{body.refid}}",
+              "status": "SUCCESS",
+              "rc": "00",
+              "message": "Transaksi sukses",
+              "product": "{{body.product}}",
+              "customer_no": "{{body.customer_no}}",
+              "customer_name": "DEV USER {{body.customer_no}}",
+              "sn": "DEV{{randomInt:100000:999999}}{{randomInt:100000:999999}}"
+            }
+          }
+        ]
+      },
+      "_file": "prepaid"
+    },
+    {
+      "id": "pre-pay-http500",
+      "description": "Bayar prepaid: berakhiran 7 -> HTTP 500 dari biller",
+      "enabled": true,
+      "priority": 10,
+      "request": {
+        "method": "POST",
+        "path": "/prepaid/pay",
+        "body": {
+          "customer_no": {
+            "$regex": "7$"
+          }
+        }
+      },
+      "response": {
+        "status": 500,
+        "text": "Internal Server Error"
+      },
+      "_file": "prepaid"
+    },
+    {
+      "id": "pre-pay-default",
+      "description": "Bayar prepaid: digit lain -> SUKSES",
+      "enabled": true,
+      "priority": 0,
+      "request": {
+        "method": "POST",
+        "path": "/prepaid/pay",
+        "body": {}
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Transaksi sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV USER {{body.customer_no}}",
+          "sn": "DEV{{randomInt:100000:999999}}{{randomInt:100000:999999}}"
+        }
+      },
+      "_file": "prepaid"
+    }
+  ]
+}

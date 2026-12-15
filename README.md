@@ -221,3 +221,19 @@ Biller `MOCKPLN` di core dev: `POST /api/mock/pln/inquiry` dan `POST /api/mock/p
 | 8 | SUKSES | PLP: tagihan 2 bulan + denda |
 | 9 | (tidak sampai bayar) | GAGAL: nomor tidak terdaftar |
 | 0 | SUKSES | sukses |
+
+## Skenario prepaid (`mocks/prepaid.json`)
+
+Biller `MOCKPRE` di core dev (`base_url` `.../api/mock/prepaid`), dipakai semua produk DENOM/PACKAGE.
+Skenario = digit terakhir nomor pelanggan:
+
+| Digit | Hasil |
+|---|---|
+| 1, 8, 0 | SUKSES langsung (SN `DEV…`) |
+| 2 | GAGAL langsung |
+| 3 | PENDING → callback SUKSES 20 detik |
+| 4 | PENDING → callback GAGAL 20 detik |
+| 5 | PENDING tanpa callback (nyangkut) |
+| 6 | respons lambat 25 detik (timeout core) → callback SUKSES 60 detik |
+| 7 | HTTP 500 |
+| 9 | inquiry: ID pelanggan tidak ditemukan (bayar tetap sukses) |
