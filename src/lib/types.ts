@@ -44,6 +44,23 @@ export interface RuleResponse {
   text?: string;
   /** Delay artifisial dalam ms, untuk uji loading state / timeout. */
   delayMs?: number;
+  /**
+   * Callback keluar yang dijadwalkan setelah response dikirim, mis. biller
+   * yang membalas PENDING lalu mengirim status final ke webhook. url, headers,
+   * dan body mendukung templating yang sama ({{body.refid}} dst).
+   */
+  callbacks?: RuleCallback[];
+}
+
+export interface RuleCallback {
+  /** Jeda sebelum callback dikirim (ms). Default 5000. */
+  delayMs?: number;
+  /** Default POST. */
+  method?: string;
+  url: string;
+  headers?: Record<string, string>;
+  /** JSON body (POST/PUT/PATCH). */
+  body?: unknown;
 }
 
 export interface MockRule {

@@ -181,3 +181,43 @@ src/app/ui/                              # editor rule
 
 Menambah endpoint baru = insert satu baris ke tabel `mock_rules` (paling gampang lewat
 tombol **Baru** di UI). Tidak perlu menyentuh kode route atau redeploy.
+
+## Self-hosted (Postgres, tanpa Supabase)
+
+Kalau `DATABASE_URL` diisi, rule disimpan di Postgres biasa (tabel `mock_rules` dibuat otomatis) dan
+Supabase tidak dipakai. Image Docker ada di `Dockerfile` (Next.js standalone, port 4000). Dipakai di
+server dev Payterra (`payterra-setup` branch `dev`, folder `dev/`).
+
+## Callback tertunda
+
+Response sebuah rule (atau item `sequence`) boleh punya `callbacks`: HTTP call keluar yang dikirim setelah
+`delayMs` (default 5000, maks 10 menit). `url`, `headers`, dan `body` mendukung templating yang sama, jadi
+biller yang membalas PENDING lalu mengirim status final bisa disimulasikan:
+
+```json
+"response": {
+  "body": { "refid": "{{body.refid}}", "status": "PENDING" },
+  "callbacks": [{ "delayMs": 20000, "url": "http://core-api:8000/webhooks/biller/MOCKPLN",
+                  "body": { "refid": "{{body.refid}}", "status": "SUCCESS", "sn": "1234-5678" } }]
+}
+```
+
+Hasil callback terlihat di `GET /api/admin/logs` (field `callbacks`).
+
+## Skenario PLN (`mocks/pln.json`)
+
+Biller `MOCKPLN` di core dev: `POST /api/mock/pln/inquiry` dan `POST /api/mock/pln/pay`, body
+`{refid, product, customer_no, amount}`. Skenario dipilih dari digit terakhir `customer_no`:
+
+| Digit | Bayar (PLT* token dan PLP pascabayar) | Inquiry |
+|---|---|---|
+| 1 | SUKSES langsung | sukses |
+| 2 | GAGAL langsung | sukses |
+| 3 | PENDING, callback SUKSES setelah 20 detik | sukses |
+| 4 | PENDING, callback GAGAL setelah 20 detik | sukses |
+| 5 | PENDING tanpa callback (nyangkut) | sukses |
+| 6 | balasan 25 detik (timeout core 15 detik), callback SUKSES setelah 60 detik | sukses |
+| 7 | HTTP 500 | sukses |
+| 8 | SUKSES | PLP: tagihan 2 bulan + denda |
+| 9 | (tidak sampai bayar) | GAGAL: nomor tidak terdaftar |
+| 0 | SUKSES | sukses |

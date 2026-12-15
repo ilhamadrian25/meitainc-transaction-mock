@@ -1,4 +1,5 @@
 import { getSupabase } from "./supabaseClient";
+import { pgDeleteRule, pgEnabled, pgSelectRules, pgUpsertRule } from "./pgStore";
 import { normalize } from "./matcher";
 import type { MockRule } from "./types";
 
@@ -33,6 +34,19 @@ let cache: { at: number; rules: MockRule[]; errors: string[] } | null = null;
 /** Baca semua rule dari Supabase (tabel `mock_rules`). */
 export async function loadRules(): Promise<{ rules: MockRule[]; errors: string[] }> {
   if (cache && Date.now() - cache.at < CACHE_TTL_MS) return cache;
+
+  if (pgEnabled()) {
+    try {
+      const rows = (await pgSelectRules()) as RuleRow[];
+      const result = { rules: rows.map(fromRow), errors: [] };
+      cache = { ...result, at: Date.now() };
+      return result;
+    } catch (err) {
+      const result = { rules: cache?.rules ?? [], errors: [`Postgres: ${(err as Error).message}`] };
+      cache = { ...result, at: Date.now() };
+      return result;
+    }
+  }
 
   const { data, error } = await getSupabase()
     .from("mock_rules")
@@ -76,6 +90,12 @@ export async function upsertRule(rule: MockRule, source?: string): Promise<{ fil
     sequence: clean.sequence ?? null,
   };
 
+  if (pgEnabled()) {
+    await pgUpsertRule(row);
+    invalidate();
+    return { file: finalSource };
+  }
+
   const { error } = await getSupabase().from("mock_rules").upsert(row as never);
 
   if (error) throw new Error(error.message);
@@ -85,6 +105,12 @@ export async function upsertRule(rule: MockRule, source?: string): Promise<{ fil
 
 /** Hapus satu rule. */
 export async function deleteRule(id: string): Promise<boolean> {
+  if (pgEnabled()) {
+    const n = await pgDeleteRule(id);
+    invalidate();
+    return n > 0;
+  }
+
   const { error, count } = await getSupabase()
     .from("mock_rules")
     .delete({ count: "exact" })

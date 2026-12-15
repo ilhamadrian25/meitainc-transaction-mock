@@ -1,0 +1,729 @@
+{
+  "rules": [
+    {
+      "id": "pln-inq-notfound",
+      "description": "Inquiry: nomor berakhiran 9 -> tidak terdaftar",
+      "enabled": true,
+      "priority": 10,
+      "request": {
+        "method": "POST",
+        "path": "/pln/inquiry",
+        "body": {
+          "customer_no": {
+            "$regex": "9$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "FAILED",
+          "rc": "14",
+          "message": "IDPEL/Nomor meter tidak terdaftar",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}"
+        }
+      },
+      "_file": "pln"
+    },
+    {
+      "id": "pln-inq-prepaid",
+      "description": "Inquiry token PLN (PLT*): sukses",
+      "enabled": true,
+      "priority": 0,
+      "request": {
+        "method": "POST",
+        "path": "/pln/inquiry",
+        "body": {
+          "product": {
+            "$regex": "^PLT"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Inquiry sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PLN {{body.customer_no}}",
+          "meter_number": "{{body.customer_no}}",
+          "segmentation": "R1",
+          "power": "1300"
+        }
+      },
+      "_file": "pln"
+    },
+    {
+      "id": "pln-inq-postpaid-denda",
+      "description": "Inquiry PLN pascabayar: berakhiran 8 -> tagihan 2 bulan + denda",
+      "enabled": true,
+      "priority": 5,
+      "request": {
+        "method": "POST",
+        "path": "/pln/inquiry",
+        "body": {
+          "product": "PLP",
+          "customer_no": {
+            "$regex": "8$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Inquiry sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PLN {{body.customer_no}}",
+          "sn": "PLNDEV{{timestamp}}",
+          "period": "202611,202612",
+          "base_amount": "310000",
+          "admin_charge": "5000",
+          "penalty_fee": "6000",
+          "stand_meter": "00012345/00012500",
+          "segmentation": "R1",
+          "power": "1300"
+        }
+      },
+      "_file": "pln"
+    },
+    {
+      "id": "pln-inq-postpaid",
+      "description": "Inquiry PLN pascabayar (PLP): tagihan 150.000 + admin 2.500",
+      "enabled": true,
+      "priority": 0,
+      "request": {
+        "method": "POST",
+        "path": "/pln/inquiry",
+        "body": {
+          "product": "PLP"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Inquiry sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PLN {{body.customer_no}}",
+          "sn": "PLNDEV{{timestamp}}",
+          "period": "202612",
+          "base_amount": "150000",
+          "admin_charge": "2500",
+          "penalty_fee": "0",
+          "stand_meter": "00012345/00012500",
+          "segmentation": "R1",
+          "power": "1300"
+        }
+      },
+      "_file": "pln"
+    },
+    {
+      "id": "pln-pay-pre-success",
+      "description": "Bayar token: berakhiran 1 -> SUKSES langsung",
+      "enabled": true,
+      "priority": 10,
+      "request": {
+        "method": "POST",
+        "path": "/pln/pay",
+        "body": {
+          "product": {
+            "$regex": "^PLT"
+          },
+          "customer_no": {
+            "$regex": "1$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Transaksi sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PLN {{body.customer_no}}",
+          "meter_number": "{{body.customer_no}}",
+          "segmentation": "R1",
+          "power": "1300",
+          "kwh_total": "32.5",
+          "sn": "{{randomInt:1000:9999}}-{{randomInt:1000:9999}}-{{randomInt:1000:9999}}-{{randomInt:1000:9999}}-{{randomInt:1000:9999}}/DEV PLN {{body.customer_no}}/R1/1300/32.5"
+        }
+      },
+      "_file": "pln"
+    },
+    {
+      "id": "pln-pay-pre-failed",
+      "description": "Bayar token: berakhiran 2 -> GAGAL langsung",
+      "enabled": true,
+      "priority": 10,
+      "request": {
+        "method": "POST",
+        "path": "/pln/pay",
+        "body": {
+          "product": {
+            "$regex": "^PLT"
+          },
+          "customer_no": {
+            "$regex": "2$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "FAILED",
+          "rc": "40",
+          "message": "Transaksi gagal: nomor diblokir",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}"
+        }
+      },
+      "_file": "pln"
+    },
+    {
+      "id": "pln-pay-pre-pending-success",
+      "description": "Bayar token: berakhiran 3 -> PENDING, callback SUKSES 20 detik",
+      "enabled": true,
+      "priority": 10,
+      "request": {
+        "method": "POST",
+        "path": "/pln/pay",
+        "body": {
+          "product": {
+            "$regex": "^PLT"
+          },
+          "customer_no": {
+            "$regex": "3$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "PENDING",
+          "rc": "68",
+          "message": "Transaksi sedang diproses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}"
+        },
+        "callbacks": [
+          {
+            "delayMs": 20000,
+            "url": "http://core-api:8000/webhooks/biller/MOCKPLN",
+            "body": {
+              "refid": "{{body.refid}}",
+              "status": "SUCCESS",
+              "rc": "00",
+              "message": "Transaksi sukses",
+              "product": "{{body.product}}",
+              "customer_no": "{{body.customer_no}}",
+              "customer_name": "DEV PLN {{body.customer_no}}",
+              "meter_number": "{{body.customer_no}}",
+              "segmentation": "R1",
+              "power": "1300",
+              "kwh_total": "32.5",
+              "sn": "{{randomInt:1000:9999}}-{{randomInt:1000:9999}}-{{randomInt:1000:9999}}-{{randomInt:1000:9999}}-{{randomInt:1000:9999}}/DEV PLN {{body.customer_no}}/R1/1300/32.5"
+            }
+          }
+        ]
+      },
+      "_file": "pln"
+    },
+    {
+      "id": "pln-pay-pre-pending-failed",
+      "description": "Bayar token: berakhiran 4 -> PENDING, callback GAGAL 20 detik",
+      "enabled": true,
+      "priority": 10,
+      "request": {
+        "method": "POST",
+        "path": "/pln/pay",
+        "body": {
+          "product": {
+            "$regex": "^PLT"
+          },
+          "customer_no": {
+            "$regex": "4$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "PENDING",
+          "rc": "68",
+          "message": "Transaksi sedang diproses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}"
+        },
+        "callbacks": [
+          {
+            "delayMs": 20000,
+            "url": "http://core-api:8000/webhooks/biller/MOCKPLN",
+            "body": {
+              "refid": "{{body.refid}}",
+              "status": "FAILED",
+              "rc": "40",
+              "message": "Transaksi gagal dari biller",
+              "product": "{{body.product}}",
+              "customer_no": "{{body.customer_no}}"
+            }
+          }
+        ]
+      },
+      "_file": "pln"
+    },
+    {
+      "id": "pln-pay-pre-pending-stuck",
+      "description": "Bayar token: berakhiran 5 -> PENDING tanpa callback (nyangkut)",
+      "enabled": true,
+      "priority": 10,
+      "request": {
+        "method": "POST",
+        "path": "/pln/pay",
+        "body": {
+          "product": {
+            "$regex": "^PLT"
+          },
+          "customer_no": {
+            "$regex": "5$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "PENDING",
+          "rc": "68",
+          "message": "Transaksi sedang diproses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}"
+        }
+      },
+      "_file": "pln"
+    },
+    {
+      "id": "pln-pay-pre-timeout",
+      "description": "Bayar token: berakhiran 6 -> biller lambat 25 detik (timeout core 15 detik), lalu callback SUKSES 60 detik",
+      "enabled": true,
+      "priority": 10,
+      "request": {
+        "method": "POST",
+        "path": "/pln/pay",
+        "body": {
+          "product": {
+            "$regex": "^PLT"
+          },
+          "customer_no": {
+            "$regex": "6$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "delayMs": 25000,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "PENDING",
+          "rc": "68",
+          "message": "Transaksi sedang diproses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}"
+        },
+        "callbacks": [
+          {
+            "delayMs": 60000,
+            "url": "http://core-api:8000/webhooks/biller/MOCKPLN",
+            "body": {
+              "refid": "{{body.refid}}",
+              "status": "SUCCESS",
+              "rc": "00",
+              "message": "Transaksi sukses",
+              "product": "{{body.product}}",
+              "customer_no": "{{body.customer_no}}",
+              "customer_name": "DEV PLN {{body.customer_no}}",
+              "meter_number": "{{body.customer_no}}",
+              "segmentation": "R1",
+              "power": "1300",
+              "kwh_total": "32.5",
+              "sn": "{{randomInt:1000:9999}}-{{randomInt:1000:9999}}-{{randomInt:1000:9999}}-{{randomInt:1000:9999}}-{{randomInt:1000:9999}}/DEV PLN {{body.customer_no}}/R1/1300/32.5"
+            }
+          }
+        ]
+      },
+      "_file": "pln"
+    },
+    {
+      "id": "pln-pay-pre-http500",
+      "description": "Bayar token: berakhiran 7 -> HTTP 500 dari biller",
+      "enabled": true,
+      "priority": 10,
+      "request": {
+        "method": "POST",
+        "path": "/pln/pay",
+        "body": {
+          "product": {
+            "$regex": "^PLT"
+          },
+          "customer_no": {
+            "$regex": "7$"
+          }
+        }
+      },
+      "response": {
+        "status": 500,
+        "text": "Internal Server Error"
+      },
+      "_file": "pln"
+    },
+    {
+      "id": "pln-pay-pre-default",
+      "description": "Bayar token: digit lain -> SUKSES langsung",
+      "enabled": true,
+      "priority": 0,
+      "request": {
+        "method": "POST",
+        "path": "/pln/pay",
+        "body": {
+          "product": {
+            "$regex": "^PLT"
+          },
+          "customer_no": {
+            "$regex": "\\d$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Transaksi sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PLN {{body.customer_no}}",
+          "meter_number": "{{body.customer_no}}",
+          "segmentation": "R1",
+          "power": "1300",
+          "kwh_total": "32.5",
+          "sn": "{{randomInt:1000:9999}}-{{randomInt:1000:9999}}-{{randomInt:1000:9999}}-{{randomInt:1000:9999}}-{{randomInt:1000:9999}}/DEV PLN {{body.customer_no}}/R1/1300/32.5"
+        }
+      },
+      "_file": "pln"
+    },
+    {
+      "id": "pln-pay-post-success",
+      "description": "Bayar pascabayar: berakhiran 1 -> SUKSES langsung",
+      "enabled": true,
+      "priority": 10,
+      "request": {
+        "method": "POST",
+        "path": "/pln/pay",
+        "body": {
+          "product": "PLP",
+          "customer_no": {
+            "$regex": "1$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Transaksi sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PLN {{body.customer_no}}",
+          "sn": "PLNDEV{{timestamp}}",
+          "period": "202612",
+          "base_amount": "150000",
+          "admin_charge": "2500",
+          "penalty_fee": "0",
+          "stand_meter": "00012345/00012500",
+          "segmentation": "R1",
+          "power": "1300"
+        }
+      },
+      "_file": "pln"
+    },
+    {
+      "id": "pln-pay-post-failed",
+      "description": "Bayar pascabayar: berakhiran 2 -> GAGAL langsung",
+      "enabled": true,
+      "priority": 10,
+      "request": {
+        "method": "POST",
+        "path": "/pln/pay",
+        "body": {
+          "product": "PLP",
+          "customer_no": {
+            "$regex": "2$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "FAILED",
+          "rc": "40",
+          "message": "Transaksi gagal: nomor diblokir",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}"
+        }
+      },
+      "_file": "pln"
+    },
+    {
+      "id": "pln-pay-post-pending-success",
+      "description": "Bayar pascabayar: berakhiran 3 -> PENDING, callback SUKSES 20 detik",
+      "enabled": true,
+      "priority": 10,
+      "request": {
+        "method": "POST",
+        "path": "/pln/pay",
+        "body": {
+          "product": "PLP",
+          "customer_no": {
+            "$regex": "3$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "PENDING",
+          "rc": "68",
+          "message": "Transaksi sedang diproses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}"
+        },
+        "callbacks": [
+          {
+            "delayMs": 20000,
+            "url": "http://core-api:8000/webhooks/biller/MOCKPLN",
+            "body": {
+              "refid": "{{body.refid}}",
+              "status": "SUCCESS",
+              "rc": "00",
+              "message": "Transaksi sukses",
+              "product": "{{body.product}}",
+              "customer_no": "{{body.customer_no}}",
+              "customer_name": "DEV PLN {{body.customer_no}}",
+              "sn": "PLNDEV{{timestamp}}",
+              "period": "202612",
+              "base_amount": "150000",
+              "admin_charge": "2500",
+              "penalty_fee": "0",
+              "stand_meter": "00012345/00012500",
+              "segmentation": "R1",
+              "power": "1300"
+            }
+          }
+        ]
+      },
+      "_file": "pln"
+    },
+    {
+      "id": "pln-pay-post-pending-failed",
+      "description": "Bayar pascabayar: berakhiran 4 -> PENDING, callback GAGAL 20 detik",
+      "enabled": true,
+      "priority": 10,
+      "request": {
+        "method": "POST",
+        "path": "/pln/pay",
+        "body": {
+          "product": "PLP",
+          "customer_no": {
+            "$regex": "4$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "PENDING",
+          "rc": "68",
+          "message": "Transaksi sedang diproses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}"
+        },
+        "callbacks": [
+          {
+            "delayMs": 20000,
+            "url": "http://core-api:8000/webhooks/biller/MOCKPLN",
+            "body": {
+              "refid": "{{body.refid}}",
+              "status": "FAILED",
+              "rc": "40",
+              "message": "Transaksi gagal dari biller",
+              "product": "{{body.product}}",
+              "customer_no": "{{body.customer_no}}"
+            }
+          }
+        ]
+      },
+      "_file": "pln"
+    },
+    {
+      "id": "pln-pay-post-pending-stuck",
+      "description": "Bayar pascabayar: berakhiran 5 -> PENDING tanpa callback (nyangkut)",
+      "enabled": true,
+      "priority": 10,
+      "request": {
+        "method": "POST",
+        "path": "/pln/pay",
+        "body": {
+          "product": "PLP",
+          "customer_no": {
+            "$regex": "5$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "PENDING",
+          "rc": "68",
+          "message": "Transaksi sedang diproses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}"
+        }
+      },
+      "_file": "pln"
+    },
+    {
+      "id": "pln-pay-post-timeout",
+      "description": "Bayar pascabayar: berakhiran 6 -> biller lambat 25 detik (timeout core 15 detik), lalu callback SUKSES 60 detik",
+      "enabled": true,
+      "priority": 10,
+      "request": {
+        "method": "POST",
+        "path": "/pln/pay",
+        "body": {
+          "product": "PLP",
+          "customer_no": {
+            "$regex": "6$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "delayMs": 25000,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "PENDING",
+          "rc": "68",
+          "message": "Transaksi sedang diproses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}"
+        },
+        "callbacks": [
+          {
+            "delayMs": 60000,
+            "url": "http://core-api:8000/webhooks/biller/MOCKPLN",
+            "body": {
+              "refid": "{{body.refid}}",
+              "status": "SUCCESS",
+              "rc": "00",
+              "message": "Transaksi sukses",
+              "product": "{{body.product}}",
+              "customer_no": "{{body.customer_no}}",
+              "customer_name": "DEV PLN {{body.customer_no}}",
+              "sn": "PLNDEV{{timestamp}}",
+              "period": "202612",
+              "base_amount": "150000",
+              "admin_charge": "2500",
+              "penalty_fee": "0",
+              "stand_meter": "00012345/00012500",
+              "segmentation": "R1",
+              "power": "1300"
+            }
+          }
+        ]
+      },
+      "_file": "pln"
+    },
+    {
+      "id": "pln-pay-post-http500",
+      "description": "Bayar pascabayar: berakhiran 7 -> HTTP 500 dari biller",
+      "enabled": true,
+      "priority": 10,
+      "request": {
+        "method": "POST",
+        "path": "/pln/pay",
+        "body": {
+          "product": "PLP",
+          "customer_no": {
+            "$regex": "7$"
+          }
+        }
+      },
+      "response": {
+        "status": 500,
+        "text": "Internal Server Error"
+      },
+      "_file": "pln"
+    },
+    {
+      "id": "pln-pay-post-default",
+      "description": "Bayar pascabayar: digit lain -> SUKSES langsung",
+      "enabled": true,
+      "priority": 0,
+      "request": {
+        "method": "POST",
+        "path": "/pln/pay",
+        "body": {
+          "product": "PLP",
+          "customer_no": {
+            "$regex": "\\d$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Transaksi sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PLN {{body.customer_no}}",
+          "sn": "PLNDEV{{timestamp}}",
+          "period": "202612",
+          "base_amount": "150000",
+          "admin_charge": "2500",
+          "penalty_fee": "0",
+          "stand_meter": "00012345/00012500",
+          "segmentation": "R1",
+          "power": "1300"
+        }
+      },
+      "_file": "pln"
+    }
+  ]
+}

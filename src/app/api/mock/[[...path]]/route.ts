@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { findMatch, normalize } from "@/lib/matcher";
 import { render } from "@/lib/template";
 import { loadRules, nextSequenceIndex, pushLog } from "@/lib/store";
+import { scheduleCallbacks } from "@/lib/callbacks";
 import type { RequestContext, RuleResponse } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -112,6 +113,7 @@ async function handle(req: NextRequest, ctxParams: Promise<{ path?: string[] }>)
   };
 
   pushLog({ at: new Date().toISOString(), method: ctx.method, path: ctx.path, query: ctx.query, matchedRuleId: rule.id, status, durationMs: Date.now() - started });
+  scheduleCallbacks(rule.id, spec.callbacks, ctx);
 
   if (req.method === "HEAD") return new NextResponse(null, { status, headers });
 
