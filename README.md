@@ -237,3 +237,15 @@ Skenario = digit terakhir nomor pelanggan:
 | 6 | respons lambat 25 detik (timeout core) → callback SUKSES 60 detik |
 | 7 | HTTP 500 |
 | 9 | inquiry: ID pelanggan tidak ditemukan (bayar tetap sukses) |
+
+## Skenario tagihan (`mocks/bill.json`)
+
+Biller `MOCKBILL` di core dev, dipakai semua produk BILL selain PLN (PDAM, PBB, BPJS, multifinance, kartu kredit,
+internet/TV, pascabayar seluler, asuransi, gas). Digit terakhir nomor pelanggan:
+
+- Inquiry: 9 = tidak terdaftar, 0 = sudah lunas, 8 = tunggakan + denda, lainnya = tagihan 1 bulan.
+- Bayar: 1 sukses, 2 gagal, 3 pending→sukses (20 dtk), 4 pending→gagal (20 dtk), 5 nyangkut, 6 timeout→sukses, 7 HTTP 500, lainnya sukses.
+
+Tiap provider punya profil inquiry sendiri (`bill-inq-prov-*`): nominal, admin, periode, dan rincian
+(PDAM stand meter + pemakaian, PBB NOP + luas, multifinance angsuran ke- + unit, kartu kredit minimum bayar,
+BPJS jumlah peserta / program, internet/TV & pascabayar seluler nama paket).

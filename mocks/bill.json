@@ -1,0 +1,1984 @@
+{
+  "rules": [
+    {
+      "id": "bill-inq-notfound",
+      "description": "Inquiry: nomor berakhiran 9 -> tidak terdaftar",
+      "enabled": true,
+      "priority": 10,
+      "request": {
+        "method": "POST",
+        "path": "/bill/inquiry",
+        "body": {
+          "customer_no": {
+            "$regex": "9$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "FAILED",
+          "rc": "14",
+          "message": "Nomor pelanggan tidak terdaftar",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-inq-paid",
+      "description": "Inquiry tagihan: nomor berakhiran 0 -> tagihan sudah lunas",
+      "enabled": true,
+      "priority": 10,
+      "request": {
+        "method": "POST",
+        "path": "/bill/inquiry",
+        "body": {
+          "customer_no": {
+            "$regex": "0$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "FAILED",
+          "rc": "88",
+          "message": "Tagihan sudah terbayar",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-inq-denda",
+      "description": "Inquiry Tagihan: berakhiran 8 -> tagihan 2 bulan + denda",
+      "enabled": true,
+      "priority": 5,
+      "request": {
+        "method": "POST",
+        "path": "/bill/inquiry",
+        "body": {
+          "customer_no": {
+            "$regex": "8$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Inquiry sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PELANGGAN {{body.customer_no}}",
+          "sn": "BILLDEV{{randomInt:100000:999999}}{{randomInt:1000:9999}}",
+          "period": "202611,202612",
+          "base_amount": "310000",
+          "admin_charge": "5000",
+          "penalty_fee": "6000",
+          "customer_address": "JL. DEV NO. {{body.customer_no}}"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-inq-ok",
+      "description": "Inquiry Tagihan (PLP): tagihan 150.000 + admin 2.500",
+      "enabled": true,
+      "priority": 0,
+      "request": {
+        "method": "POST",
+        "path": "/bill/inquiry",
+        "body": {}
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Inquiry sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PELANGGAN {{body.customer_no}}",
+          "sn": "BILLDEV{{randomInt:100000:999999}}{{randomInt:1000:9999}}",
+          "period": "202612",
+          "base_amount": "150000",
+          "admin_charge": "2500",
+          "penalty_fee": "0",
+          "customer_address": "JL. DEV NO. {{body.customer_no}}"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-pay-success",
+      "description": "Bayar tagihan: berakhiran 1 -> SUKSES langsung",
+      "enabled": true,
+      "priority": 10,
+      "request": {
+        "method": "POST",
+        "path": "/bill/pay",
+        "body": {
+          "customer_no": {
+            "$regex": "1$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Transaksi sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PELANGGAN {{body.customer_no}}",
+          "sn": "BILLDEV{{randomInt:100000:999999}}{{randomInt:1000:9999}}"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-pay-failed",
+      "description": "Bayar tagihan: berakhiran 2 -> GAGAL langsung",
+      "enabled": true,
+      "priority": 10,
+      "request": {
+        "method": "POST",
+        "path": "/bill/pay",
+        "body": {
+          "customer_no": {
+            "$regex": "2$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "FAILED",
+          "rc": "40",
+          "message": "Transaksi gagal: nomor diblokir",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-pay-pending-success",
+      "description": "Bayar tagihan: berakhiran 3 -> PENDING, callback SUKSES 20 detik",
+      "enabled": true,
+      "priority": 10,
+      "request": {
+        "method": "POST",
+        "path": "/bill/pay",
+        "body": {
+          "customer_no": {
+            "$regex": "3$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "PENDING",
+          "rc": "68",
+          "message": "Transaksi sedang diproses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}"
+        },
+        "callbacks": [
+          {
+            "delayMs": 20000,
+            "url": "http://core-api:8000/webhooks/biller/MOCKBILL",
+            "body": {
+              "refid": "{{body.refid}}",
+              "status": "SUCCESS",
+              "rc": "00",
+              "message": "Transaksi sukses",
+              "product": "{{body.product}}",
+              "customer_no": "{{body.customer_no}}",
+              "customer_name": "DEV PELANGGAN {{body.customer_no}}",
+              "sn": "BILLDEV{{randomInt:100000:999999}}{{randomInt:1000:9999}}"
+            }
+          }
+        ]
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-pay-pending-failed",
+      "description": "Bayar tagihan: berakhiran 4 -> PENDING, callback GAGAL 20 detik",
+      "enabled": true,
+      "priority": 10,
+      "request": {
+        "method": "POST",
+        "path": "/bill/pay",
+        "body": {
+          "customer_no": {
+            "$regex": "4$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "PENDING",
+          "rc": "68",
+          "message": "Transaksi sedang diproses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}"
+        },
+        "callbacks": [
+          {
+            "delayMs": 20000,
+            "url": "http://core-api:8000/webhooks/biller/MOCKBILL",
+            "body": {
+              "refid": "{{body.refid}}",
+              "status": "FAILED",
+              "rc": "40",
+              "message": "Transaksi gagal dari biller",
+              "product": "{{body.product}}",
+              "customer_no": "{{body.customer_no}}"
+            }
+          }
+        ]
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-pay-pending-stuck",
+      "description": "Bayar tagihan: berakhiran 5 -> PENDING tanpa callback (nyangkut)",
+      "enabled": true,
+      "priority": 10,
+      "request": {
+        "method": "POST",
+        "path": "/bill/pay",
+        "body": {
+          "customer_no": {
+            "$regex": "5$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "PENDING",
+          "rc": "68",
+          "message": "Transaksi sedang diproses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-pay-timeout",
+      "description": "Bayar tagihan: berakhiran 6 -> biller lambat 25 detik (timeout core 15 detik), lalu callback SUKSES 60 detik",
+      "enabled": true,
+      "priority": 10,
+      "request": {
+        "method": "POST",
+        "path": "/bill/pay",
+        "body": {
+          "customer_no": {
+            "$regex": "6$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "delayMs": 25000,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "PENDING",
+          "rc": "68",
+          "message": "Transaksi sedang diproses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}"
+        },
+        "callbacks": [
+          {
+            "delayMs": 60000,
+            "url": "http://core-api:8000/webhooks/biller/MOCKBILL",
+            "body": {
+              "refid": "{{body.refid}}",
+              "status": "SUCCESS",
+              "rc": "00",
+              "message": "Transaksi sukses",
+              "product": "{{body.product}}",
+              "customer_no": "{{body.customer_no}}",
+              "customer_name": "DEV PELANGGAN {{body.customer_no}}",
+              "sn": "BILLDEV{{randomInt:100000:999999}}{{randomInt:1000:9999}}"
+            }
+          }
+        ]
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-pay-http500",
+      "description": "Bayar tagihan: berakhiran 7 -> HTTP 500 dari biller",
+      "enabled": true,
+      "priority": 10,
+      "request": {
+        "method": "POST",
+        "path": "/bill/pay",
+        "body": {
+          "customer_no": {
+            "$regex": "7$"
+          }
+        }
+      },
+      "response": {
+        "status": 500,
+        "text": "Internal Server Error"
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-pay-default",
+      "description": "Bayar tagihan: digit lain -> SUKSES langsung",
+      "enabled": true,
+      "priority": 0,
+      "request": {
+        "method": "POST",
+        "path": "/bill/pay",
+        "body": {}
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Transaksi sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PELANGGAN {{body.customer_no}}",
+          "sn": "BILLDEV{{randomInt:100000:999999}}{{randomInt:1000:9999}}"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-inq-prov-pdam",
+      "description": "Inquiry pdam",
+      "enabled": true,
+      "priority": 3,
+      "request": {
+        "method": "POST",
+        "path": "/bill/inquiry",
+        "body": {
+          "product": {
+            "$regex": "^PDAM_"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Inquiry sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PELANGGAN AIR {{body.customer_no}}",
+          "customer_address": "JL. DEV NO. {{body.customer_no}}",
+          "period": "202612",
+          "base_amount": "87500",
+          "admin_charge": "2500",
+          "penalty_fee": "0",
+          "region": "{{body.product}}",
+          "stand_meter": "001234-001256",
+          "usage": "22 m3"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-inq-prov-pdam-denda",
+      "description": "Inquiry pdam (tunggakan + denda, digit 8)",
+      "enabled": true,
+      "priority": 6,
+      "request": {
+        "method": "POST",
+        "path": "/bill/inquiry",
+        "body": {
+          "customer_no": {
+            "$regex": "8$"
+          },
+          "product": {
+            "$regex": "^PDAM_"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Inquiry sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PELANGGAN AIR {{body.customer_no}}",
+          "customer_address": "JL. DEV NO. {{body.customer_no}}",
+          "period": "202611,202612",
+          "base_amount": "175000",
+          "admin_charge": "2500",
+          "penalty_fee": "10000",
+          "region": "{{body.product}}",
+          "stand_meter": "001234-001256",
+          "usage": "22 m3"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-inq-prov-pbb",
+      "description": "Inquiry pbb",
+      "enabled": true,
+      "priority": 3,
+      "request": {
+        "method": "POST",
+        "path": "/bill/inquiry",
+        "body": {
+          "product": {
+            "$regex": "^PBB_"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Inquiry sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV WAJIB PAJAK {{body.customer_no}}",
+          "customer_address": "JL. DEV NO. {{body.customer_no}}",
+          "period": "2026",
+          "base_amount": "486000",
+          "admin_charge": "2500",
+          "penalty_fee": "0",
+          "region": "{{body.product}}",
+          "land_area": "120 m2",
+          "building_area": "90 m2",
+          "tax_object_no": "31.71.{{body.customer_no}}"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-inq-prov-pbb-denda",
+      "description": "Inquiry pbb (tunggakan + denda, digit 8)",
+      "enabled": true,
+      "priority": 6,
+      "request": {
+        "method": "POST",
+        "path": "/bill/inquiry",
+        "body": {
+          "customer_no": {
+            "$regex": "8$"
+          },
+          "product": {
+            "$regex": "^PBB_"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Inquiry sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV WAJIB PAJAK {{body.customer_no}}",
+          "customer_address": "JL. DEV NO. {{body.customer_no}}",
+          "period": "2025,2026",
+          "base_amount": "972000",
+          "admin_charge": "2500",
+          "penalty_fee": "48600",
+          "region": "{{body.product}}",
+          "land_area": "120 m2",
+          "building_area": "90 m2",
+          "tax_object_no": "31.71.{{body.customer_no}}"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-inq-prov-mf",
+      "description": "Inquiry mf",
+      "enabled": true,
+      "priority": 3,
+      "request": {
+        "method": "POST",
+        "path": "/bill/inquiry",
+        "body": {
+          "product": {
+            "$regex": "^MULTIFINANCE_"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Inquiry sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV DEBITUR {{body.customer_no}}",
+          "customer_address": "JL. DEV NO. {{body.customer_no}}",
+          "period": "202612",
+          "base_amount": "1285000",
+          "admin_charge": "5000",
+          "penalty_fee": "0",
+          "item_name": "Honda Vario 160",
+          "installment": "12/35",
+          "due_date": "2026-12-20",
+          "region": "{{body.product}}"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-inq-prov-mf-denda",
+      "description": "Inquiry mf (tunggakan + denda, digit 8)",
+      "enabled": true,
+      "priority": 6,
+      "request": {
+        "method": "POST",
+        "path": "/bill/inquiry",
+        "body": {
+          "customer_no": {
+            "$regex": "8$"
+          },
+          "product": {
+            "$regex": "^MULTIFINANCE_"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Inquiry sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV DEBITUR {{body.customer_no}}",
+          "customer_address": "JL. DEV NO. {{body.customer_no}}",
+          "period": "202612",
+          "base_amount": "1285000",
+          "admin_charge": "5000",
+          "penalty_fee": "64250",
+          "item_name": "Honda Vario 160",
+          "installment": "12/35",
+          "due_date": "2026-12-20",
+          "region": "{{body.product}}"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-inq-prov-kk",
+      "description": "Inquiry kk",
+      "enabled": true,
+      "priority": 3,
+      "request": {
+        "method": "POST",
+        "path": "/bill/inquiry",
+        "body": {
+          "product": {
+            "$regex": "^KK"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Inquiry sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PEMEGANG KARTU {{body.customer_no}}",
+          "customer_address": "JL. DEV NO. {{body.customer_no}}",
+          "period": "202612",
+          "base_amount": "2750000",
+          "admin_charge": "7500",
+          "penalty_fee": "0",
+          "bank": "{{body.product}}",
+          "minimum_payment": "275000",
+          "due_date": "2026-12-25"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-inq-prov-kk-denda",
+      "description": "Inquiry kk (tunggakan + denda, digit 8)",
+      "enabled": true,
+      "priority": 6,
+      "request": {
+        "method": "POST",
+        "path": "/bill/inquiry",
+        "body": {
+          "customer_no": {
+            "$regex": "8$"
+          },
+          "product": {
+            "$regex": "^KK"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Inquiry sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PEMEGANG KARTU {{body.customer_no}}",
+          "customer_address": "JL. DEV NO. {{body.customer_no}}",
+          "period": "202612",
+          "base_amount": "2750000",
+          "admin_charge": "7500",
+          "penalty_fee": "150000",
+          "bank": "{{body.product}}",
+          "minimum_payment": "275000",
+          "due_date": "2026-12-25"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-inq-prov-asr",
+      "description": "Inquiry asr",
+      "enabled": true,
+      "priority": 3,
+      "request": {
+        "method": "POST",
+        "path": "/bill/inquiry",
+        "body": {
+          "product": {
+            "$regex": "^ASR"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Inquiry sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PEMEGANG POLIS {{body.customer_no}}",
+          "customer_address": "JL. DEV NO. {{body.customer_no}}",
+          "period": "202612",
+          "base_amount": "450000",
+          "admin_charge": "2500",
+          "penalty_fee": "0",
+          "policy_no": "POL-{{body.customer_no}}",
+          "insurer": "{{body.product}}"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-inq-prov-asr-denda",
+      "description": "Inquiry asr (tunggakan + denda, digit 8)",
+      "enabled": true,
+      "priority": 6,
+      "request": {
+        "method": "POST",
+        "path": "/bill/inquiry",
+        "body": {
+          "customer_no": {
+            "$regex": "8$"
+          },
+          "product": {
+            "$regex": "^ASR"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Inquiry sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PEMEGANG POLIS {{body.customer_no}}",
+          "customer_address": "JL. DEV NO. {{body.customer_no}}",
+          "period": "202611,202612",
+          "base_amount": "900000",
+          "admin_charge": "2500",
+          "penalty_fee": "0",
+          "policy_no": "POL-{{body.customer_no}}",
+          "insurer": "{{body.product}}"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-inq-prov-bpjsks",
+      "description": "Inquiry bpjsks",
+      "enabled": true,
+      "priority": 3,
+      "request": {
+        "method": "POST",
+        "path": "/bill/inquiry",
+        "body": {
+          "product": {
+            "$regex": "^BPJSKS$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Inquiry sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PESERTA JKN {{body.customer_no}}",
+          "customer_address": "JL. DEV NO. {{body.customer_no}}",
+          "period": "202612",
+          "base_amount": "126000",
+          "admin_charge": "2500",
+          "penalty_fee": "0",
+          "participants": "3 orang",
+          "class": "Kelas 2",
+          "branch": "Jakarta Selatan"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-inq-prov-bpjsks-denda",
+      "description": "Inquiry bpjsks (tunggakan + denda, digit 8)",
+      "enabled": true,
+      "priority": 6,
+      "request": {
+        "method": "POST",
+        "path": "/bill/inquiry",
+        "body": {
+          "customer_no": {
+            "$regex": "8$"
+          },
+          "product": {
+            "$regex": "^BPJSKS$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Inquiry sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PESERTA JKN {{body.customer_no}}",
+          "customer_address": "JL. DEV NO. {{body.customer_no}}",
+          "period": "202610,202611,202612",
+          "base_amount": "378000",
+          "admin_charge": "2500",
+          "penalty_fee": "0",
+          "participants": "3 orang",
+          "class": "Kelas 2",
+          "branch": "Jakarta Selatan"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-inq-prov-bpjstk",
+      "description": "Inquiry bpjstk",
+      "enabled": true,
+      "priority": 3,
+      "request": {
+        "method": "POST",
+        "path": "/bill/inquiry",
+        "body": {
+          "product": {
+            "$regex": "^BPJSKT(K|PU)$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Inquiry sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PESERTA BPJSTK {{body.customer_no}}",
+          "customer_address": "JL. DEV NO. {{body.customer_no}}",
+          "period": "202612",
+          "base_amount": "36800",
+          "admin_charge": "2500",
+          "penalty_fee": "0",
+          "programs": "JKK, JKM, JHT",
+          "company": "PT DEV PAYTERRA"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-inq-prov-bpjstk-denda",
+      "description": "Inquiry bpjstk (tunggakan + denda, digit 8)",
+      "enabled": true,
+      "priority": 6,
+      "request": {
+        "method": "POST",
+        "path": "/bill/inquiry",
+        "body": {
+          "customer_no": {
+            "$regex": "8$"
+          },
+          "product": {
+            "$regex": "^BPJSKT(K|PU)$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Inquiry sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PESERTA BPJSTK {{body.customer_no}}",
+          "customer_address": "JL. DEV NO. {{body.customer_no}}",
+          "period": "202611,202612",
+          "base_amount": "73600",
+          "admin_charge": "2500",
+          "penalty_fee": "0",
+          "programs": "JKK, JKM, JHT",
+          "company": "PT DEV PAYTERRA"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-inq-prov-pgn",
+      "description": "Inquiry pgn",
+      "enabled": true,
+      "priority": 3,
+      "request": {
+        "method": "POST",
+        "path": "/bill/inquiry",
+        "body": {
+          "product": {
+            "$regex": "^PGN$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Inquiry sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PELANGGAN PGN {{body.customer_no}}",
+          "customer_address": "JL. DEV NO. {{body.customer_no}}",
+          "period": "202612",
+          "base_amount": "92300",
+          "admin_charge": "2500",
+          "penalty_fee": "0",
+          "stand_meter": "004512-004530",
+          "usage": "18 m3",
+          "region": "Jakarta"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-inq-prov-pgn-denda",
+      "description": "Inquiry pgn (tunggakan + denda, digit 8)",
+      "enabled": true,
+      "priority": 6,
+      "request": {
+        "method": "POST",
+        "path": "/bill/inquiry",
+        "body": {
+          "customer_no": {
+            "$regex": "8$"
+          },
+          "product": {
+            "$regex": "^PGN$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Inquiry sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PELANGGAN PGN {{body.customer_no}}",
+          "customer_address": "JL. DEV NO. {{body.customer_no}}",
+          "period": "202611,202612",
+          "base_amount": "184600",
+          "admin_charge": "2500",
+          "penalty_fee": "5000",
+          "stand_meter": "004512-004530",
+          "usage": "18 m3",
+          "region": "Jakarta"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-inq-prov-pertagas",
+      "description": "Inquiry pertagas",
+      "enabled": true,
+      "priority": 3,
+      "request": {
+        "method": "POST",
+        "path": "/bill/inquiry",
+        "body": {
+          "product": {
+            "$regex": "^PERTAGAS$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Inquiry sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PELANGGAN PERTAGAS {{body.customer_no}}",
+          "customer_address": "JL. DEV NO. {{body.customer_no}}",
+          "period": "202612",
+          "base_amount": "78500",
+          "admin_charge": "2500",
+          "penalty_fee": "0",
+          "stand_meter": "000870-000885",
+          "usage": "15 m3"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-inq-prov-pertagas-denda",
+      "description": "Inquiry pertagas (tunggakan + denda, digit 8)",
+      "enabled": true,
+      "priority": 6,
+      "request": {
+        "method": "POST",
+        "path": "/bill/inquiry",
+        "body": {
+          "customer_no": {
+            "$regex": "8$"
+          },
+          "product": {
+            "$regex": "^PERTAGAS$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Inquiry sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PELANGGAN PERTAGAS {{body.customer_no}}",
+          "customer_address": "JL. DEV NO. {{body.customer_no}}",
+          "period": "202611,202612",
+          "base_amount": "157000",
+          "admin_charge": "2500",
+          "penalty_fee": "5000",
+          "stand_meter": "000870-000885",
+          "usage": "15 m3"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-inq-prov-indihome",
+      "description": "Inquiry indihome",
+      "enabled": true,
+      "priority": 3,
+      "request": {
+        "method": "POST",
+        "path": "/bill/inquiry",
+        "body": {
+          "product": {
+            "$regex": "^INDIHOME$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Inquiry sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PELANGGAN INDIHOME {{body.customer_no}}",
+          "customer_address": "JL. DEV NO. {{body.customer_no}}",
+          "period": "202612",
+          "base_amount": "385000",
+          "admin_charge": "2500",
+          "penalty_fee": "0",
+          "package": "IndiHome 50 Mbps + TV"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-inq-prov-indihome-denda",
+      "description": "Inquiry indihome (tunggakan + denda, digit 8)",
+      "enabled": true,
+      "priority": 6,
+      "request": {
+        "method": "POST",
+        "path": "/bill/inquiry",
+        "body": {
+          "customer_no": {
+            "$regex": "8$"
+          },
+          "product": {
+            "$regex": "^INDIHOME$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Inquiry sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PELANGGAN INDIHOME {{body.customer_no}}",
+          "customer_address": "JL. DEV NO. {{body.customer_no}}",
+          "period": "202611,202612",
+          "base_amount": "770000",
+          "admin_charge": "2500",
+          "penalty_fee": "25000",
+          "package": "IndiHome 50 Mbps + TV"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-inq-prov-biznet",
+      "description": "Inquiry biznet",
+      "enabled": true,
+      "priority": 3,
+      "request": {
+        "method": "POST",
+        "path": "/bill/inquiry",
+        "body": {
+          "product": {
+            "$regex": "^BIZNET$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Inquiry sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PELANGGAN BIZNET {{body.customer_no}}",
+          "customer_address": "JL. DEV NO. {{body.customer_no}}",
+          "period": "202612",
+          "base_amount": "375000",
+          "admin_charge": "2500",
+          "penalty_fee": "0",
+          "package": "Biznet Home 100 Mbps"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-inq-prov-biznet-denda",
+      "description": "Inquiry biznet (tunggakan + denda, digit 8)",
+      "enabled": true,
+      "priority": 6,
+      "request": {
+        "method": "POST",
+        "path": "/bill/inquiry",
+        "body": {
+          "customer_no": {
+            "$regex": "8$"
+          },
+          "product": {
+            "$regex": "^BIZNET$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Inquiry sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PELANGGAN BIZNET {{body.customer_no}}",
+          "customer_address": "JL. DEV NO. {{body.customer_no}}",
+          "period": "202611,202612",
+          "base_amount": "750000",
+          "admin_charge": "2500",
+          "penalty_fee": "25000",
+          "package": "Biznet Home 100 Mbps"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-inq-prov-firstmedia",
+      "description": "Inquiry firstmedia",
+      "enabled": true,
+      "priority": 3,
+      "request": {
+        "method": "POST",
+        "path": "/bill/inquiry",
+        "body": {
+          "product": {
+            "$regex": "^FIRSTMEDIA$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Inquiry sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PELANGGAN FIRST MEDIA {{body.customer_no}}",
+          "customer_address": "JL. DEV NO. {{body.customer_no}}",
+          "period": "202612",
+          "base_amount": "449000",
+          "admin_charge": "2500",
+          "penalty_fee": "0",
+          "package": "FirstMedia Family 75 Mbps"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-inq-prov-firstmedia-denda",
+      "description": "Inquiry firstmedia (tunggakan + denda, digit 8)",
+      "enabled": true,
+      "priority": 6,
+      "request": {
+        "method": "POST",
+        "path": "/bill/inquiry",
+        "body": {
+          "customer_no": {
+            "$regex": "8$"
+          },
+          "product": {
+            "$regex": "^FIRSTMEDIA$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Inquiry sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PELANGGAN FIRST MEDIA {{body.customer_no}}",
+          "customer_address": "JL. DEV NO. {{body.customer_no}}",
+          "period": "202611,202612",
+          "base_amount": "898000",
+          "admin_charge": "2500",
+          "penalty_fee": "25000",
+          "package": "FirstMedia Family 75 Mbps"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-inq-prov-myrepublic",
+      "description": "Inquiry myrepublic",
+      "enabled": true,
+      "priority": 3,
+      "request": {
+        "method": "POST",
+        "path": "/bill/inquiry",
+        "body": {
+          "product": {
+            "$regex": "^MYREPUBLIC$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Inquiry sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PELANGGAN MYREPUBLIC {{body.customer_no}}",
+          "customer_address": "JL. DEV NO. {{body.customer_no}}",
+          "period": "202612",
+          "base_amount": "299000",
+          "admin_charge": "2500",
+          "penalty_fee": "0",
+          "package": "MyRepublic Value 50 Mbps"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-inq-prov-myrepublic-denda",
+      "description": "Inquiry myrepublic (tunggakan + denda, digit 8)",
+      "enabled": true,
+      "priority": 6,
+      "request": {
+        "method": "POST",
+        "path": "/bill/inquiry",
+        "body": {
+          "customer_no": {
+            "$regex": "8$"
+          },
+          "product": {
+            "$regex": "^MYREPUBLIC$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Inquiry sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PELANGGAN MYREPUBLIC {{body.customer_no}}",
+          "customer_address": "JL. DEV NO. {{body.customer_no}}",
+          "period": "202611,202612",
+          "base_amount": "598000",
+          "admin_charge": "2500",
+          "penalty_fee": "25000",
+          "package": "MyRepublic Value 50 Mbps"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-inq-prov-xlsatu",
+      "description": "Inquiry xlsatu",
+      "enabled": true,
+      "priority": 3,
+      "request": {
+        "method": "POST",
+        "path": "/bill/inquiry",
+        "body": {
+          "product": {
+            "$regex": "^XLSATU$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Inquiry sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PELANGGAN XL SATU {{body.customer_no}}",
+          "customer_address": "JL. DEV NO. {{body.customer_no}}",
+          "period": "202612",
+          "base_amount": "329000",
+          "admin_charge": "2500",
+          "penalty_fee": "0",
+          "package": "XL SATU Fiber 100 Mbps"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-inq-prov-xlsatu-denda",
+      "description": "Inquiry xlsatu (tunggakan + denda, digit 8)",
+      "enabled": true,
+      "priority": 6,
+      "request": {
+        "method": "POST",
+        "path": "/bill/inquiry",
+        "body": {
+          "customer_no": {
+            "$regex": "8$"
+          },
+          "product": {
+            "$regex": "^XLSATU$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Inquiry sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PELANGGAN XL SATU {{body.customer_no}}",
+          "customer_address": "JL. DEV NO. {{body.customer_no}}",
+          "period": "202611,202612",
+          "base_amount": "658000",
+          "admin_charge": "2500",
+          "penalty_fee": "25000",
+          "package": "XL SATU Fiber 100 Mbps"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-inq-prov-mncvision",
+      "description": "Inquiry mncvision",
+      "enabled": true,
+      "priority": 3,
+      "request": {
+        "method": "POST",
+        "path": "/bill/inquiry",
+        "body": {
+          "product": {
+            "$regex": "^MNCVISION$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Inquiry sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PELANGGAN MNC VISION {{body.customer_no}}",
+          "customer_address": "JL. DEV NO. {{body.customer_no}}",
+          "period": "202612",
+          "base_amount": "189000",
+          "admin_charge": "2500",
+          "penalty_fee": "0",
+          "package": "MNC Vision Family"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-inq-prov-mncvision-denda",
+      "description": "Inquiry mncvision (tunggakan + denda, digit 8)",
+      "enabled": true,
+      "priority": 6,
+      "request": {
+        "method": "POST",
+        "path": "/bill/inquiry",
+        "body": {
+          "customer_no": {
+            "$regex": "8$"
+          },
+          "product": {
+            "$regex": "^MNCVISION$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Inquiry sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PELANGGAN MNC VISION {{body.customer_no}}",
+          "customer_address": "JL. DEV NO. {{body.customer_no}}",
+          "period": "202611,202612",
+          "base_amount": "378000",
+          "admin_charge": "2500",
+          "penalty_fee": "15000",
+          "package": "MNC Vision Family"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-inq-prov-transvision",
+      "description": "Inquiry transvision",
+      "enabled": true,
+      "priority": 3,
+      "request": {
+        "method": "POST",
+        "path": "/bill/inquiry",
+        "body": {
+          "product": {
+            "$regex": "^TRANSVISION$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Inquiry sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PELANGGAN TRANSVISION {{body.customer_no}}",
+          "customer_address": "JL. DEV NO. {{body.customer_no}}",
+          "period": "202612",
+          "base_amount": "169000",
+          "admin_charge": "2500",
+          "penalty_fee": "0",
+          "package": "Transvision Xtream"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-inq-prov-transvision-denda",
+      "description": "Inquiry transvision (tunggakan + denda, digit 8)",
+      "enabled": true,
+      "priority": 6,
+      "request": {
+        "method": "POST",
+        "path": "/bill/inquiry",
+        "body": {
+          "customer_no": {
+            "$regex": "8$"
+          },
+          "product": {
+            "$regex": "^TRANSVISION$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Inquiry sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PELANGGAN TRANSVISION {{body.customer_no}}",
+          "customer_address": "JL. DEV NO. {{body.customer_no}}",
+          "period": "202611,202612",
+          "base_amount": "338000",
+          "admin_charge": "2500",
+          "penalty_fee": "15000",
+          "package": "Transvision Xtream"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-inq-prov-nexparabola",
+      "description": "Inquiry nexparabola",
+      "enabled": true,
+      "priority": 3,
+      "request": {
+        "method": "POST",
+        "path": "/bill/inquiry",
+        "body": {
+          "product": {
+            "$regex": "^NEXPARABOLA$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Inquiry sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PELANGGAN NEX PARABOLA {{body.customer_no}}",
+          "customer_address": "JL. DEV NO. {{body.customer_no}}",
+          "period": "202612",
+          "base_amount": "99000",
+          "admin_charge": "2500",
+          "penalty_fee": "0",
+          "package": "Nex Parabola Jawara"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-inq-prov-nexparabola-denda",
+      "description": "Inquiry nexparabola (tunggakan + denda, digit 8)",
+      "enabled": true,
+      "priority": 6,
+      "request": {
+        "method": "POST",
+        "path": "/bill/inquiry",
+        "body": {
+          "customer_no": {
+            "$regex": "8$"
+          },
+          "product": {
+            "$regex": "^NEXPARABOLA$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Inquiry sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PELANGGAN NEX PARABOLA {{body.customer_no}}",
+          "customer_address": "JL. DEV NO. {{body.customer_no}}",
+          "period": "202611,202612",
+          "base_amount": "198000",
+          "admin_charge": "2500",
+          "penalty_fee": "10000",
+          "package": "Nex Parabola Jawara"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-inq-prov-halo",
+      "description": "Inquiry halo",
+      "enabled": true,
+      "priority": 3,
+      "request": {
+        "method": "POST",
+        "path": "/bill/inquiry",
+        "body": {
+          "product": {
+            "$regex": "^HALO$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Inquiry sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PELANGGAN HALO {{body.customer_no}}",
+          "customer_address": "JL. DEV NO. {{body.customer_no}}",
+          "period": "202612",
+          "base_amount": "158450",
+          "admin_charge": "2500",
+          "penalty_fee": "0",
+          "bill_number": "{{body.customer_no}}",
+          "package": "Halo Unlimited 50GB"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-inq-prov-halo-denda",
+      "description": "Inquiry halo (tunggakan + denda, digit 8)",
+      "enabled": true,
+      "priority": 6,
+      "request": {
+        "method": "POST",
+        "path": "/bill/inquiry",
+        "body": {
+          "customer_no": {
+            "$regex": "8$"
+          },
+          "product": {
+            "$regex": "^HALO$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Inquiry sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PELANGGAN HALO {{body.customer_no}}",
+          "customer_address": "JL. DEV NO. {{body.customer_no}}",
+          "period": "202611,202612",
+          "base_amount": "316900",
+          "admin_charge": "2500",
+          "penalty_fee": "0",
+          "bill_number": "{{body.customer_no}}",
+          "package": "Halo Unlimited 50GB"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-inq-prov-mtx",
+      "description": "Inquiry mtx",
+      "enabled": true,
+      "priority": 3,
+      "request": {
+        "method": "POST",
+        "path": "/bill/inquiry",
+        "body": {
+          "product": {
+            "$regex": "^MTX$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Inquiry sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PELANGGAN MATRIX {{body.customer_no}}",
+          "customer_address": "JL. DEV NO. {{body.customer_no}}",
+          "period": "202612",
+          "base_amount": "212300",
+          "admin_charge": "2500",
+          "penalty_fee": "0",
+          "bill_number": "{{body.customer_no}}",
+          "package": "Matrix Ultima 100"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-inq-prov-mtx-denda",
+      "description": "Inquiry mtx (tunggakan + denda, digit 8)",
+      "enabled": true,
+      "priority": 6,
+      "request": {
+        "method": "POST",
+        "path": "/bill/inquiry",
+        "body": {
+          "customer_no": {
+            "$regex": "8$"
+          },
+          "product": {
+            "$regex": "^MTX$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Inquiry sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PELANGGAN MATRIX {{body.customer_no}}",
+          "customer_address": "JL. DEV NO. {{body.customer_no}}",
+          "period": "202611,202612",
+          "base_amount": "424600",
+          "admin_charge": "2500",
+          "penalty_fee": "0",
+          "bill_number": "{{body.customer_no}}",
+          "package": "Matrix Ultima 100"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-inq-prov-xlprio",
+      "description": "Inquiry xlprio",
+      "enabled": true,
+      "priority": 3,
+      "request": {
+        "method": "POST",
+        "path": "/bill/inquiry",
+        "body": {
+          "product": {
+            "$regex": "^XLPRIO$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Inquiry sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PELANGGAN XL PRIORITAS {{body.customer_no}}",
+          "customer_address": "JL. DEV NO. {{body.customer_no}}",
+          "period": "202612",
+          "base_amount": "175000",
+          "admin_charge": "2500",
+          "penalty_fee": "0",
+          "bill_number": "{{body.customer_no}}",
+          "package": "XL Prioritas 75GB"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-inq-prov-xlprio-denda",
+      "description": "Inquiry xlprio (tunggakan + denda, digit 8)",
+      "enabled": true,
+      "priority": 6,
+      "request": {
+        "method": "POST",
+        "path": "/bill/inquiry",
+        "body": {
+          "customer_no": {
+            "$regex": "8$"
+          },
+          "product": {
+            "$regex": "^XLPRIO$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Inquiry sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PELANGGAN XL PRIORITAS {{body.customer_no}}",
+          "customer_address": "JL. DEV NO. {{body.customer_no}}",
+          "period": "202611,202612",
+          "base_amount": "350000",
+          "admin_charge": "2500",
+          "penalty_fee": "0",
+          "bill_number": "{{body.customer_no}}",
+          "package": "XL Prioritas 75GB"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-inq-prov-threepasca",
+      "description": "Inquiry threepasca",
+      "enabled": true,
+      "priority": 3,
+      "request": {
+        "method": "POST",
+        "path": "/bill/inquiry",
+        "body": {
+          "product": {
+            "$regex": "^THREEPASCA$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Inquiry sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PELANGGAN THREE {{body.customer_no}}",
+          "customer_address": "JL. DEV NO. {{body.customer_no}}",
+          "period": "202612",
+          "base_amount": "99900",
+          "admin_charge": "2500",
+          "penalty_fee": "0",
+          "bill_number": "{{body.customer_no}}",
+          "package": "Three Postpaid 30GB"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-inq-prov-threepasca-denda",
+      "description": "Inquiry threepasca (tunggakan + denda, digit 8)",
+      "enabled": true,
+      "priority": 6,
+      "request": {
+        "method": "POST",
+        "path": "/bill/inquiry",
+        "body": {
+          "customer_no": {
+            "$regex": "8$"
+          },
+          "product": {
+            "$regex": "^THREEPASCA$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Inquiry sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PELANGGAN THREE {{body.customer_no}}",
+          "customer_address": "JL. DEV NO. {{body.customer_no}}",
+          "period": "202611,202612",
+          "base_amount": "199800",
+          "admin_charge": "2500",
+          "penalty_fee": "0",
+          "bill_number": "{{body.customer_no}}",
+          "package": "Three Postpaid 30GB"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-inq-prov-smartpasca",
+      "description": "Inquiry smartpasca",
+      "enabled": true,
+      "priority": 3,
+      "request": {
+        "method": "POST",
+        "path": "/bill/inquiry",
+        "body": {
+          "product": {
+            "$regex": "^SMARTPASCA$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Inquiry sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PELANGGAN SMARTFREN {{body.customer_no}}",
+          "customer_address": "JL. DEV NO. {{body.customer_no}}",
+          "period": "202612",
+          "base_amount": "125000",
+          "admin_charge": "2500",
+          "penalty_fee": "0",
+          "bill_number": "{{body.customer_no}}",
+          "package": "Smartfren Pascabayar 40GB"
+        }
+      },
+      "_file": "bill"
+    },
+    {
+      "id": "bill-inq-prov-smartpasca-denda",
+      "description": "Inquiry smartpasca (tunggakan + denda, digit 8)",
+      "enabled": true,
+      "priority": 6,
+      "request": {
+        "method": "POST",
+        "path": "/bill/inquiry",
+        "body": {
+          "customer_no": {
+            "$regex": "8$"
+          },
+          "product": {
+            "$regex": "^SMARTPASCA$"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "refid": "{{body.refid}}",
+          "status": "SUCCESS",
+          "rc": "00",
+          "message": "Inquiry sukses",
+          "product": "{{body.product}}",
+          "customer_no": "{{body.customer_no}}",
+          "customer_name": "DEV PELANGGAN SMARTFREN {{body.customer_no}}",
+          "customer_address": "JL. DEV NO. {{body.customer_no}}",
+          "period": "202611,202612",
+          "base_amount": "250000",
+          "admin_charge": "2500",
+          "penalty_fee": "0",
+          "bill_number": "{{body.customer_no}}",
+          "package": "Smartfren Pascabayar 40GB"
+        }
+      },
+      "_file": "bill"
+    }
+  ]
+}
